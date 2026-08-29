@@ -1,66 +1,223 @@
-## Foundry
+# DeFi Staking Protocol
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+A Solidity-based ERC20 staking protocol built with Foundry and OpenZeppelin.
 
-Foundry consists of:
+This project implements a simple DeFi staking system where users can deposit ERC20 tokens, earn time-based rewards, claim their rewards, and withdraw their staked tokens.
 
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
+## Features
 
-## Documentation
+* ERC20 token staking
+* 10% annual reward rate
+* Reward funding by the protocol owner
+* Reward claiming
+* Staking withdrawal
+* `SafeERC20` for safer ERC20 interactions
+* `ReentrancyGuard` protection
+* `Ownable` access control
+* Total staked balance accounting
+* Protection against withdrawing users' staked funds as unused rewards
 
-https://book.getfoundry.sh/
+## How It Works
 
-## Usage
-
-### Build
-
-```shell
-$ forge build
+```text
+User
+ │
+ │ stake()
+ ▼
+Staking Contract
+ │
+ ├── tracks staked amount
+ ├── calculates rewards over time
+ │
+ ├── claimReward()
+ │       ↓
+ │   User receives reward
+ │
+ └── unstake()
+         ↓
+      User receives principal
 ```
 
-### Test
+## Reward Model
 
-```shell
-$ forge test
+The protocol currently uses a fixed annual reward rate:
+
+```text
+REWARD_RATE = 10%
 ```
 
-### Format
+Rewards are calculated based on:
 
-```shell
-$ forge fmt
+```text
+staked amount
+×
+annual reward rate
+×
+elapsed time
 ```
 
-### Gas Snapshots
+The reward calculation is time-based and uses `block.timestamp`.
 
-```shell
-$ forge snapshot
+## Smart Contract Security
+
+The contract uses several OpenZeppelin security components:
+
+### SafeERC20
+
+ERC20 transfers are performed using OpenZeppelin's `SafeERC20` library.
+
+```solidity
+using SafeERC20 for IERC20;
 ```
 
-### Anvil
+This provides safer handling of ERC20 token transfers and approvals.
 
-```shell
-$ anvil
+### ReentrancyGuard
+
+The following state-changing functions use `nonReentrant`:
+
+```text
+stake()
+unstake()
+claimReward()
 ```
 
-### Deploy
+This helps protect token-transfer functions from reentrancy attacks.
 
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
+### Ownable
+
+Administrative functionality such as funding and withdrawing unused rewards is restricted to the contract owner.
+
+### Total Staked Accounting
+
+The protocol tracks:
+
+```solidity
+uint256 public totalStaked;
 ```
 
-### Cast
+This allows the contract to distinguish user principal from unused reward funds.
 
-```shell
-$ cast <subcommand>
+The owner cannot withdraw an amount that would reduce the contract balance below the total amount currently staked by users.
+
+## Project Structure
+
+```text
+defi-staking-protocol/
+│
+├── src/
+│   ├── MockToken.sol
+│   └── Staking.sol
+│
+├── script/
+│   └── Deploy.s.sol
+│
+├── lib/
+│   ├── forge-std/
+│   └── openzeppelin-contracts/
+│
+├── foundry.toml
+├── foundry.lock
+├── .gitignore
+└── README.md
 ```
 
-### Help
+## Tech Stack
 
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
+* Solidity
+* Foundry
+* OpenZeppelin Contracts
+* ERC20
+* Ethereum Virtual Machine
+
+## Local Development
+
+Clone the repository:
+
+```bash
+git clone https://github.com/andrian12Z/defi-staking-protocol.git
+cd defi-staking-protocol
 ```
+
+Install dependencies if required:
+
+```bash
+forge install
+```
+
+Compile the contracts:
+
+```bash
+forge build
+```
+
+## Local Deployment
+
+The project can be deployed to a local Anvil blockchain using the deployment script:
+
+```bash
+anvil
+```
+
+Then, from another terminal:
+
+```bash
+forge script script/Deploy.s.sol:DeployScript \
+    --rpc-url http://127.0.0.1:8545 \
+    --broadcast
+```
+
+The deployment script deploys:
+
+```text
+MockToken
+Staking
+```
+
+## Local Protocol Flow
+
+The protocol was tested locally through the following lifecycle:
+
+```text
+Deploy contracts
+       ↓
+Fund reward pool
+       ↓
+Approve staking contract
+       ↓
+Stake tokens
+       ↓
+Accumulate rewards
+       ↓
+Claim rewards
+       ↓
+Unstake tokens
+```
+
+The project was also tested using Anvil's local blockchain environment to simulate the passage of time.
+
+## Testnet Deployment
+
+The next deployment target is Ethereum Sepolia.
+
+The testnet deployment will provide publicly accessible contract addresses and allow the protocol to be inspected on a blockchain explorer.
+
+## Future Improvements
+
+Potential improvements include:
+
+* Configurable reward rate
+* Multiple staking pools
+* Emergency pause mechanism
+* Improved reward accounting
+* Automated deployment scripts
+* On-chain governance
+* Frontend interface
+* Mainnet deployment after additional security review and auditing
+
+## Disclaimer
+
+This project is an educational and portfolio project.
+
+It has not been professionally audited and should not be used with real funds in production.
+
