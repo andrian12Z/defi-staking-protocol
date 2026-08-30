@@ -198,9 +198,26 @@ The project was also tested using Anvil's local blockchain environment to simula
 
 ## Testnet Deployment
 
-The next deployment target is Ethereum Sepolia.
+The protocol has been successfully deployed to the Ethereum Sepolia testnet.
 
-The testnet deployment will provide publicly accessible contract addresses and allow the protocol to be inspected on a blockchain explorer.
+### Network
+
+* Network: Ethereum Sepolia
+* Chain ID: 11155111
+
+### Contracts
+
+| Contract  | Address                                      |
+| --------- | -------------------------------------------- |
+| MockToken | `0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6` |
+| Staking   | `0x8A791620dd6260079BF849Dc5567aDC3F2FdC318` |
+
+### Explorer
+
+* Staking Contract: https://sepolia.etherscan.io/address/0x8A791620dd6260079BF849Dc5567aDC3F2FdC318
+* MockToken Contract: https://sepolia.etherscan.io/address/0x2279B7A0a67DB372996a5FaB50D91eAA73d2eBe6
+
+The deployment demonstrates that the staking protocol can be deployed and operated on a public Ethereum test network.
 
 ## Future Improvements
 
